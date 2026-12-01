@@ -538,6 +538,7 @@
   }
 
   .cat-bar-track {
+    display: block;
     flex: 1;
     height: 6px;
     background: rgba(148, 168, 158, 0.16);
@@ -546,11 +547,12 @@
   }
 
   .cat-bar-fill {
+    display: block;
     height: 100%;
     background: var(--emerald-bright);
     border-radius: 999px;
     width: 100%;
-    transition: width 0.25s var(--ease-spring);
+    transition: width 0.25s var(--ease-spring), background 0.25s ease;
   }
 
   .cat-bar-pct {
@@ -2274,15 +2276,22 @@
       totalPossible += catPossible;
 
       var catPct = catPossible > 0 ? (catEarned / catPossible * 100) : 100;
+      var catBand = getBand(catPct);
       var fill = document.getElementById('fill-' + cat.key);
       var lbl = document.getElementById('catlabel-' + cat.key);
-      if (fill) fill.style.width = catPct + '%';
+      if (fill) {
+        fill.style.width = catPct + '%';
+        fill.style.background = catBand.color;
+      }
       if (lbl) lbl.textContent = catEarned.toFixed(1) + ' / ' + catPossible + ' pts (' + Math.round(catPct) + '%)';
 
       var barFill = document.getElementById('bar-' + cat.key);
       var barPct = document.getElementById('barpct-' + cat.key);
       var pillMini = document.getElementById('pillmini-' + cat.key);
-      if (barFill) barFill.style.width = catPct + '%';
+      if (barFill) {
+        barFill.style.width = catPct + '%';
+        barFill.style.background = catBand.color;
+      }
       if (barPct) barPct.textContent = Math.round(catPct) + '%';
       if (pillMini) pillMini.textContent = cat.key + ': ' + Math.round(catPct) + '%';
     });
