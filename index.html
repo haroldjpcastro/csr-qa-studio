@@ -215,6 +215,8 @@
   }
 
   /* ================= 4. BUTTONS & PILLS ================= */
+  [data-feature][hidden] { display: none !important; }
+
   .btn {
     display: inline-flex;
     align-items: center;
@@ -287,7 +289,9 @@
 
   @media (max-width: 480px) {
     .btn-label-desktop { display: none; }
-    .btn { padding: 0 10px; }
+    [data-feature][hidden] { display: none !important; }
+
+  .btn { padding: 0 10px; }
     .btn-primary { padding: 0 12px; }
   }
 
@@ -1427,8 +1431,8 @@
 
           <div class="panel-actions-grid">
             <button type="button" class="btn btn-primary" id="btnSaveEval">Save to Ledger</button>
-            <button type="button" class="btn" id="btnExportJson">Export JSON</button>
-            <button type="button" class="btn" id="btnSyncConfig">Cloud Sync</button>
+            <button type="button" class="btn" id="btnExportJson" data-feature="jsonTools">Export JSON</button>
+            <button type="button" class="btn" id="btnSyncConfig" data-feature="cloudSync">Cloud Sync</button>
             <button type="button" class="btn" id="btnResetForm">Reset Form</button>
           </div>
         </div>
@@ -1464,14 +1468,14 @@
                 <button type="button" class="btn btn-sm" id="btnToggleRedacted">Preview Redacted</button>
               </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-sm" id="btnCopyPrompt">Copy Redacted AI Prompt</button>
-                <button type="button" class="btn btn-sm btn-primary" id="btnRunAiGrade">AI Pre-Fill (BYO Key)</button>
+                <button type="button" class="btn btn-sm" id="btnCopyPrompt">Copy Redacted Prompt</button>
+                <button type="button" class="btn btn-sm btn-primary" id="btnRunAiGrade" data-feature="byoAiGrade">AI Pre-Fill (BYO Key)</button>
               </div>
             </div>
 
             <div class="redacted-preview" id="redactedPreview" hidden></div>
 
-            <div class="ai-config-grid" id="aiConfigBox" hidden>
+            <div class="ai-config-grid" id="aiConfigBox" data-feature="byoAiGrade" hidden>
               <div>
                 <label class="comment-label" for="aiProvider">Provider</label>
                 <select id="aiProvider">
@@ -1566,8 +1570,8 @@
         <h2 class="modal-title" id="ledgerModalTitle">Evaluation Ledger &amp; Calibration Memory</h2>
         <button type="button" class="btn btn-sm" data-close-modal="ledgerModal">Close</button>
       </div>
-      <p class="drawer-sub" style="margin-bottom:14px;">Stored locally in your browser. Export JSON to share or back up, or import a teammate's evaluation.</p>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+      <p class="drawer-sub" id="ledgerModalSub" style="margin-bottom:14px;">Stored locally in your browser. Load any past evaluation back into the workspace or manage saved entries.</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;" data-feature="jsonTools">
         <label class="btn btn-sm" style="cursor:pointer;">
           Import JSON
           <input type="file" id="importJsonFile" accept=".json,application/json" hidden />
@@ -1585,14 +1589,14 @@
         <h2 class="modal-title" id="calibrateModalTitle">Blind Calibration Diff</h2>
         <button type="button" class="btn btn-sm" data-close-modal="calibrateModal">Close</button>
       </div>
-      <p class="drawer-sub" style="margin-bottom:14px;">Compare your current scorecard against a second reviewer's JSON to highlight only the criteria where scores diverged.</p>
+      <p class="drawer-sub" id="calibrateModalSub" style="margin-bottom:14px;">Compare your current scorecard against a saved evaluation from your Ledger to highlight only the criteria where scores diverged.</p>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
-        <label class="btn btn-sm btn-primary" style="cursor:pointer;">
+        <label class="btn btn-sm btn-primary" style="cursor:pointer;" data-feature="jsonTools">
           Load Reviewer B JSON
           <input type="file" id="calibrateFileB" accept=".json,application/json" hidden />
         </label>
-        <select id="calibrateSavedB" style="width:auto; min-width:220px;">
-          <option value="">Or pick from saved Ledger...</option>
+        <select id="calibrateSavedB" style="width:100%; min-width:220px;">
+          <option value="">Pick a saved evaluation from Ledger...</option>
         </select>
       </div>
       <div id="calibrateDiffResults"><p class="queue-empty">Select a second evaluation to compare item-by-item.</p></div>
@@ -1629,6 +1633,22 @@
 <script>
 (function () {
   'use strict';
+
+  /* =========================================================================
+   * 0. EDITION FEATURE FLAGS (Flip to true to unlock premium / custom tiers)
+   * ========================================================================= */
+  var EDITION_FLAGS = {
+    jsonTools: false,   // Export/Import JSON buttons & file pickers
+    cloudSync: false,   // Cloud Sync button & GAS webhook modal
+    byoAiGrade: false   // AI Pre-Fill (BYO Key) button & API key inputs
+  };
+
+  function applyEditionFlags() {
+    document.querySelectorAll('[data-feature]').forEach(function (el) {
+      var flag = el.dataset.feature;
+      el.hidden = !EDITION_FLAGS[flag];
+    });
+  }
 
   /* =========================================================================
    * 1. SYSTEM-DEFAULT THEME ENGINE (System -> Dark -> Light)
@@ -2489,7 +2509,10 @@
   function populateCalibrateDropdown() {
     var list = readStorageJson(STORAGE_EVALS_KEY, []);
     var sel = document.getElementById('calibrateSavedB');
-    sel.innerHTML = '<option value="">Or pick from saved Ledger...</option>' +
+    var placeholder = EDITION_FLAGS.jsonTools
+      ? 'Or pick from saved Ledger...'
+      : 'Pick a saved evaluation from Ledger...';
+    sel.innerHTML = '<option value="">' + placeholder + '</option>' +
       list.map(function (ev, idx) {
         var label = ((ev.meta && ev.meta.orderRef) || 'Untitled') + ' — ' + ((ev.meta && ev.meta.evaluatorName) || 'Reviewer') + ' (' + (ev.overallPct || 0) + '%)';
         return '<option value="' + idx + '">' + escapeHTML(label) + '</option>';
@@ -2694,6 +2717,7 @@
     }
 
     document.getElementById('gasWebhookUrl').value = QASyncAdapter.getWebhookUrl();
+    applyEditionFlags();
     QASyncAdapter.updateBadge();
     updateLedgerCount();
     renderGrid();
