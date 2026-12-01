@@ -1,0 +1,2951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>CSR QA Studio — Call &amp; Ticket Quality Scorecard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#060A08" id="metaThemeColor" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..700;1,14..32,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  /* ================= 1. DESIGN TOKENS (Dr. Doom Emerald) ================= */
+  :root {
+    color-scheme: dark;
+    --bg-base: #060A08;
+    --bg-elevated: #0B120F;
+    --bg-surface: rgba(13, 22, 18, 0.78);
+    --bg-surface-hover: rgba(19, 33, 27, 0.90);
+    --bg-subcard: rgba(16, 28, 23, 0.72);
+    --bg-input: rgba(8, 14, 11, 0.88);
+    --bg-topbar: rgba(8, 13, 11, 0.72);
+
+    --glass-border: rgba(167, 243, 208, 0.10);
+    --glass-border-light: rgba(110, 231, 183, 0.24);
+    --specular-edge: inset 0 1px 0 0 rgba(209, 250, 229, 0.14);
+
+    --emerald-deep: #064E3B;
+    --emerald-primary: #059669;
+    --emerald-bright: #10B981;
+    --emerald-glow: #34D399;
+    --emerald-soft: rgba(16, 185, 129, 0.14);
+
+    --accent-teal: #2DD4BF;
+    --accent-amber: #F59E0B;
+    --accent-amber-soft: rgba(245, 158, 11, 0.14);
+    --accent-rose: #F43F5E;
+    --accent-rose-soft: rgba(244, 63, 94, 0.14);
+
+    --text-main: #F4FBF7;
+    --text-secondary: #D1FAE5;
+    --text-muted: #94A89E;
+    --text-dim: #647A6F;
+
+    --title-gradient: linear-gradient(135deg, #FFFFFF 0%, #D1FAE5 55%, #6EE7B7 100%);
+    --title-muted-ink: #86A396;
+    --btn-primary-bg: linear-gradient(135deg, #10B981 0%, #059669 50%, #047857 100%);
+    --btn-primary-hover: linear-gradient(135deg, #34D399 0%, #10B981 50%, #059669 100%);
+    --card-wash: radial-gradient(120% 80% at 10% 0%, rgba(16, 185, 129, 0.07) 0%, transparent 55%);
+    --ambient-glow-1: rgba(5, 150, 105, 0.18);
+    --ambient-glow-2: rgba(13, 148, 136, 0.12);
+
+    --card-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.72), 0 2px 8px -2px rgba(0, 0, 0, 0.45);
+    --card-shadow-hover: 0 24px 52px -14px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(52, 211, 153, 0.18);
+    --btn-shadow: 0 4px 16px -2px rgba(5, 150, 105, 0.42), inset 0 1px 0 0 rgba(255, 255, 255, 0.25);
+    --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+
+    --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html[data-theme="light"], body[data-theme="light"] {
+    color-scheme: light;
+    --bg-base: #F3F7F5;
+    --bg-elevated: #FFFFFF;
+    --bg-surface: rgba(255, 255, 255, 0.88);
+    --bg-surface-hover: rgba(236, 253, 245, 0.75);
+    --bg-subcard: #EDF3F0;
+    --bg-input: #FFFFFF;
+    --bg-topbar: rgba(243, 247, 245, 0.80);
+
+    --glass-border: rgba(6, 78, 59, 0.10);
+    --glass-border-light: rgba(5, 150, 105, 0.28);
+    --specular-edge: inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
+
+    --emerald-primary: #047857;
+    --emerald-bright: #059669;
+    --emerald-glow: #10B981;
+    --emerald-soft: rgba(5, 150, 105, 0.10);
+
+    --accent-amber: #D97706;
+    --accent-amber-soft: rgba(217, 119, 6, 0.10);
+    --accent-rose: #E11D48;
+    --accent-rose-soft: rgba(225, 29, 72, 0.10);
+
+    --text-main: #0B1913;
+    --text-secondary: #065F46;
+    --text-muted: #465B51;
+    --text-dim: #6B7F75;
+
+    --title-gradient: linear-gradient(135deg, #06281E 0%, #065F46 60%, #059669 100%);
+    --title-muted-ink: #5A7166;
+    --btn-primary-bg: linear-gradient(135deg, #059669 0%, #047857 55%, #064E3B 100%);
+    --btn-primary-hover: linear-gradient(135deg, #10B981 0%, #059669 55%, #047857 100%);
+    --card-wash: radial-gradient(120% 80% at 10% 0%, rgba(5, 150, 105, 0.05) 0%, transparent 58%);
+    --ambient-glow-1: rgba(16, 185, 129, 0.10);
+    --ambient-glow-2: rgba(13, 148, 136, 0.07);
+
+    --card-shadow: 0 14px 34px -14px rgba(6, 40, 30, 0.10), 0 2px 6px -1px rgba(6, 40, 30, 0.05);
+    --card-shadow-hover: 0 20px 42px -12px rgba(6, 78, 59, 0.15), 0 0 0 1px rgba(5, 150, 105, 0.22);
+    --btn-shadow: 0 4px 14px -2px rgba(4, 120, 87, 0.30), inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
+  }
+
+  /* ================= 2. BASE & SAFE-AREA DISCIPLINE ================= */
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100dvh;
+    overflow-x: clip;
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    letter-spacing: -0.011em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+
+  /* Ambient Cinema Backdrop: extends -80px vertically to avoid hard edges on iOS overscroll */
+  .ambient-backdrop {
+    position: fixed;
+    inset: -80px 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 45% at 15% 10%, var(--ambient-glow-1) 0%, transparent 70%),
+      radial-gradient(50% 40% at 85% 25%, var(--ambient-glow-2) 0%, transparent 70%);
+  }
+
+  /* ================= 3. FROSTED STICKY TOPBAR ================= */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    padding-top: env(safe-area-inset-top, 0px);
+    background: var(--bg-topbar);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  .topbar-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    height: 62px;
+    padding-left: max(20px, env(safe-area-inset-left, 0px));
+    padding-right: max(20px, env(safe-area-inset-right, 0px));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--btn-primary-bg);
+    box-shadow: var(--btn-shadow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+  }
+
+  .brand-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: -0.02em;
+    background: var(--title-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-pill {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--emerald-glow);
+    background: var(--emerald-soft);
+    border: 1px solid var(--glass-border-light);
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* ================= 4. BUTTONS & PILLS ================= */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 13px;
+    border-radius: 10px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--glass-border);
+    background: var(--bg-surface);
+    color: var(--text-main);
+    box-shadow: var(--specular-edge);
+    transition: transform 0.25s var(--ease-spring), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover {
+    background: var(--bg-surface-hover);
+    border-color: var(--glass-border-light);
+    transform: translateY(-1px);
+  }
+
+  .btn:active { transform: translateY(0); }
+
+  .btn-primary {
+    background: var(--btn-primary-bg);
+    border-color: rgba(52, 211, 153, 0.35);
+    color: #fff;
+    box-shadow: var(--btn-shadow);
+  }
+
+  .btn-primary:hover {
+    background: var(--btn-primary-hover);
+    border-color: rgba(110, 231, 183, 0.55);
+  }
+
+  .btn-sm {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  .btn-icon {
+    width: 36px;
+    padding: 0;
+  }
+
+  .btn .btn-icon-nudge {
+    transition: transform 0.25s var(--ease-spring);
+  }
+  .btn:hover .btn-icon-nudge {
+    transform: translateX(2px);
+  }
+
+  .btn[aria-pressed="true"] {
+    background: var(--emerald-soft);
+    border-color: var(--emerald-bright);
+    color: var(--emerald-glow);
+  }
+
+  @media (max-width: 640px) {
+    .brand-pill { display: none; }
+    .topbar-inner { gap: 8px; }
+  }
+
+  @media (max-width: 480px) {
+    .btn-label-desktop { display: none; }
+    .btn { padding: 0 10px; }
+    .btn-primary { padding: 0 12px; }
+  }
+
+  /* ================= 5. CONTAINER & WORKSPACE GRID ================= */
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding-top: 24px;
+    padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+    padding-left: max(20px, env(safe-area-inset-left, 0px));
+    padding-right: max(20px, env(safe-area-inset-right, 0px));
+  }
+
+  .hero-header {
+    margin-bottom: 22px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(22px, 3vw, 28px);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    margin: 0 0 4px;
+    background: var(--title-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hero-title span.muted-ink {
+    color: var(--title-muted-ink);
+    -webkit-text-fill-color: var(--title-muted-ink);
+  }
+
+  .hero-sub {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--text-muted);
+    max-width: 620px;
+  }
+
+  .workspace-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (min-width: 1024px) {
+    body:not(.sidepanel-mode) .workspace-grid {
+      grid-template-columns: minmax(340px, 400px) minmax(0, 1fr);
+    }
+  }
+
+  .main-column {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+
+  /* ================= 6. SPECULAR GLASS CARDS ================= */
+  .glass-card {
+    position: relative;
+    background: var(--card-wash), var(--bg-surface);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: var(--card-shadow), var(--specular-edge);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    transition: border-color 0.25s ease, box-shadow 0.3s var(--ease-spring), transform 0.3s var(--ease-spring);
+  }
+
+  .glass-card.specular-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(360px circle at var(--mouse-x, 50%) var(--mouse-y, 0%), rgba(52, 211, 153, 0.08), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .glass-card.specular-card:hover::before {
+    opacity: 1;
+  }
+
+  @media (min-width: 1024px) {
+    body:not(.sidepanel-mode) .glass-card.sticky-panel {
+      position: sticky;
+      top: calc(82px + env(safe-area-inset-top, 0px));
+    }
+  }
+
+  /* ================= 7. SCORE & TELEMETRY PANEL ================= */
+  .score-hero {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+
+  .score-ring {
+    flex: 0 0 auto;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    border: 3.5px solid var(--emerald-bright);
+    background: var(--emerald-soft);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 0 18px rgba(16, 185, 129, 0.12);
+    transition: border-color 0.25s ease, background 0.25s ease;
+  }
+
+  .score-number {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--emerald-glow);
+  }
+
+  .score-band-tag {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 4px;
+    color: var(--text-muted);
+  }
+
+  .score-meta {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .score-band-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 3px;
+  }
+
+  .score-points {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .score-excluded {
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: var(--accent-teal);
+    font-weight: 500;
+  }
+
+  .metric-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .metric-card {
+    background: var(--bg-subcard);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    padding: 9px 10px;
+    transition: transform 0.3s var(--ease-spring), border-color 0.2s ease;
+  }
+
+  .metric-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--glass-border-light);
+  }
+
+  .metric-label {
+    font-size: 10px;
+    line-height: 1.25;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+
+  .metric-value {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .flag-banner[hidden] { display: none; }
+
+  .flag-banner {
+    margin-bottom: 14px;
+    background: var(--accent-rose-soft);
+    border: 1px solid rgba(244, 63, 94, 0.35);
+    color: var(--accent-rose);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 10px 12px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cat-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 16px;
+    padding: 12px;
+    background: var(--bg-subcard);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+  }
+
+  .cat-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cat-bar-letter {
+    width: 16px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--emerald-glow);
+  }
+
+  .cat-bar-track {
+    flex: 1;
+    height: 6px;
+    background: rgba(148, 168, 158, 0.16);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .cat-bar-fill {
+    height: 100%;
+    background: var(--emerald-bright);
+    border-radius: 999px;
+    width: 100%;
+    transition: width 0.25s var(--ease-spring);
+  }
+
+  .cat-bar-pct {
+    width: 36px;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: right;
+  }
+
+  .cat-pills-compact {
+    display: none;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .cat-pill-mini {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: var(--bg-subcard);
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+  }
+
+  .panel-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    padding-top: 14px;
+    border-top: 1px solid var(--glass-border);
+  }
+
+  .control-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+
+  .segmented-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 3px;
+    background: var(--bg-input);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .seg-btn.active {
+    background: var(--emerald-soft);
+    color: var(--emerald-glow);
+    box-shadow: inset 0 0 0 1px var(--glass-border-light);
+  }
+
+  .checkbox-pill {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 10px 12px;
+    background: var(--bg-subcard);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--text-main);
+    cursor: pointer;
+  }
+
+  .checkbox-pill input {
+    margin-top: 2px;
+    accent-color: var(--emerald-bright);
+    flex-shrink: 0;
+  }
+
+  .panel-actions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  /* ================= 8. FORM CONTROLS ================= */
+  input[type="text"],
+  input[type="date"],
+  input[type="password"],
+  input[type="url"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    background: var(--bg-input);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--emerald-bright);
+    box-shadow: 0 0 0 3px var(--emerald-soft);
+  }
+
+  select:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  textarea {
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+  }
+
+  .meta-field.span-full {
+    grid-column: 1 / -1;
+  }
+
+  .meta-field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+
+  @media (max-width: 600px) {
+    .meta-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ================= 9. PII SCRUBBER & TRANSCRIPT DRAWER ================= */
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .drawer-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .drawer-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--emerald-soft);
+    border: 1px solid var(--glass-border-light);
+    color: var(--emerald-glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .drawer-title {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .drawer-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 1px 0 0;
+  }
+
+  .drawer-body {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--glass-border);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .drawer-body[hidden] { display: none; }
+
+  .pii-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .pii-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--emerald-soft);
+    border: 1px solid var(--glass-border-light);
+    color: var(--emerald-glow);
+  }
+
+  .pii-badge.neutral {
+    background: var(--bg-subcard);
+    border-color: var(--glass-border);
+    color: var(--text-muted);
+  }
+
+  .redacted-preview {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.55;
+    background: var(--bg-input);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    padding: 12px;
+    max-height: 180px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    color: var(--text-secondary);
+  }
+
+  .ai-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 6px;
+  }
+
+  .ai-config-grid {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 8px;
+    padding: 10px;
+    background: var(--bg-subcard);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+  }
+
+  @media (max-width: 540px) {
+    .ai-config-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ================= 10. CATEGORY CARDS & ITEMS ================= */
+  .cat-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .cat-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .cat-letter {
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--emerald-soft);
+    border: 1px solid var(--glass-border-light);
+    color: var(--emerald-glow);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cat-name {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .cat-weight-pill {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--bg-subcard);
+    border: 1px solid var(--glass-border);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .cat-spirit {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin: 0 0 12px;
+  }
+
+  .cat-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .cat-progress-track {
+    flex: 1;
+    height: 6px;
+    background: rgba(148, 168, 158, 0.16);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .cat-progress-fill {
+    height: 100%;
+    background: var(--emerald-bright);
+    border-radius: 999px;
+    transition: width 0.25s var(--ease-spring);
+  }
+
+  .cat-progress-label {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .cat-accordion-btn {
+    display: none;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .item {
+    padding: 16px 0;
+    border-top: 1px solid var(--glass-border);
+  }
+
+  .item:first-child {
+    border-top: none;
+    padding-top: 4px;
+  }
+
+  .item:last-child {
+    padding-bottom: 2px;
+  }
+
+  .item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+
+  .item-id-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .item-id {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    background: var(--emerald-soft);
+    border: 1px solid var(--glass-border-light);
+    color: var(--emerald-glow);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .item-ai-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--accent-amber-soft);
+    color: var(--accent-amber);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+  }
+
+  .item-ai-badge.overridden {
+    background: var(--emerald-soft);
+    color: var(--emerald-glow);
+    border-color: var(--glass-border-light);
+  }
+
+  .item-pts {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+
+  .item-text {
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 1.5;
+    margin: 0 0 6px;
+  }
+
+  .item-spirit {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--text-muted);
+    margin: 0 0 10px;
+  }
+
+  .item-spirit strong {
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  .item-conditional {
+    font-size: 11.5px;
+    color: var(--accent-amber);
+    font-weight: 500;
+    margin: -4px 0 10px;
+  }
+
+  .item-controls-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .root-cause-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 10px;
+    background: var(--bg-subcard);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+  }
+
+  .root-cause-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  .root-cause-pills {
+    display: inline-flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .rc-pill {
+    border: 1px solid var(--glass-border);
+    background: var(--bg-input);
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .rc-pill.active-agent {
+    background: var(--accent-amber-soft);
+    border-color: rgba(245, 158, 11, 0.45);
+    color: var(--accent-amber);
+  }
+
+  .rc-pill.active-system {
+    background: rgba(45, 212, 191, 0.14);
+    border-color: rgba(45, 212, 191, 0.45);
+    color: var(--accent-teal);
+  }
+
+  .comment-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  /* ================= 11. CRITICAL FLAGS & DUAL OUTPUT ================= */
+  .critical-card {
+    border: 1px dashed rgba(244, 63, 94, 0.45);
+    background: linear-gradient(180deg, rgba(244, 63, 94, 0.04) 0%, transparent 100%), var(--bg-surface);
+  }
+
+  .flag-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    padding: 10px 0;
+    border-top: 1px solid var(--glass-border);
+    cursor: pointer;
+  }
+
+  .flag-row:first-of-type { border-top: none; }
+  .flag-row input { margin-top: 3px; accent-color: var(--accent-rose); flex-shrink: 0; }
+
+  .dual-output-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  @media (max-width: 720px) {
+    .dual-output-grid { grid-template-columns: 1fr; }
+  }
+
+  .queue-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-main);
+  }
+
+  .queue-list li {
+    margin-bottom: 6px;
+  }
+
+  .queue-empty {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  /* ================= 12. MODALS (Calibration, History, GAS Sync) ================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(3, 6, 5, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .modal-backdrop[hidden] { display: none; }
+
+  .modal-card {
+    width: 100%;
+    max-width: 760px;
+    max-height: 86dvh;
+    overflow-y: auto;
+    background: var(--bg-elevated);
+    border: 1px solid var(--glass-border-light);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65);
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 10px 10px;
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  th {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+  }
+
+  tbody tr:hover td:first-child {
+    border-left: 2px solid var(--emerald-bright);
+  }
+
+  .diff-row {
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--bg-subcard);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    margin-bottom: 10px;
+  }
+
+  /* ================= 13. SIDE-PANEL MODE (380px / Chrome Extension Ready) ================= */
+  body.sidepanel-mode .container {
+    max-width: 410px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  body.sidepanel-mode .cat-bars { display: none; }
+
+  @media (max-width: 440px) {
+    .cat-bars { display: none; }
+    .cat-pills-compact { display: flex; }
+    .cat-accordion-btn { display: inline-flex; }
+    .cat-card.collapsed .cat-items-wrap,
+    .cat-card.collapsed .cat-spirit,
+    .cat-card.collapsed .cat-progress { display: none; }
+    .score-hero { flex-direction: column; text-align: center; }
+    .dual-output-grid { grid-template-columns: 1fr; }
+  }
+
+  body.sidepanel-mode .cat-pills-compact { display: flex; }
+  body.sidepanel-mode .cat-accordion-btn { display: inline-flex; }
+  body.sidepanel-mode .cat-card.collapsed .cat-items-wrap,
+  body.sidepanel-mode .cat-card.collapsed .cat-spirit,
+  body.sidepanel-mode .cat-card.collapsed .cat-progress { display: none; }
+  body.sidepanel-mode .score-hero { flex-direction: column; text-align: center; }
+  body.sidepanel-mode .dual-output-grid { grid-template-columns: 1fr; }
+  body.sidepanel-mode .meta-grid { grid-template-columns: 1fr; }
+
+  /* ================= 14. TOAST ================= */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%) translateY(16px);
+    z-index: 90;
+    background: var(--bg-elevated);
+    color: var(--text-main);
+    border: 1px solid var(--glass-border-light);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s var(--ease-spring);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ================= 15. FOOTER & PRINT ================= */
+  .page-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--glass-border);
+    margin-top: 24px;
+    padding-top: 16px;
+  }
+
+  .print-only { display: none; }
+  .print-value { font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; }
+
+  @page { size: A4; margin: 14mm; }
+  @media print {
+    html, body {
+      background: #fff !important;
+      color: #111827 !important;
+      min-height: auto;
+    }
+    .ambient-backdrop, .topbar, .screen-only, .toast, .modal-backdrop { display: none !important; }
+    .print-only { display: block !important; }
+    .container { max-width: 100%; padding: 0; }
+    .workspace-grid { display: block; }
+    .glass-card {
+      background: #fff !important;
+      border: 1px solid #d1d5db !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      break-inside: avoid;
+      margin-bottom: 14px;
+      color: #111827 !important;
+    }
+    .cat-card.collapsed .cat-items-wrap,
+    .cat-card.collapsed .cat-spirit,
+    .cat-card.collapsed .cat-progress { display: block !important; }
+    .hero-title { color: #064E3B !important; -webkit-text-fill-color: #064E3B !important; }
+    .score-number, .cat-letter, .item-id { color: #047857 !important; }
+    .item-spirit, .cat-spirit, .hero-sub, .score-points { color: #4b5563 !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="ambient-backdrop" aria-hidden="true"></div>
+
+  <!-- Frosted Sticky Topbar -->
+  <header class="topbar screen-only">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+        </div>
+        <span class="brand-title">CSR QA Studio</span>
+        <span class="brand-pill" id="storageModePill">Local-First</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn" id="btnLedger" title="Saved Evaluations &amp; Override Memory">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span class="btn-label-desktop">Ledger (<span id="ledgerCount">0</span>)</span>
+        </button>
+        <button type="button" class="btn" id="btnCalibrate" title="Blind Calibration Mode">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/></svg>
+          <span class="btn-label-desktop">Calibrate</span>
+        </button>
+        <button type="button" class="btn" id="btnSidePanel" aria-pressed="false" title="Toggle 380px Chrome Side-Panel Preview">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+          <span class="btn-label-desktop">Side-Panel</span>
+        </button>
+        <button type="button" class="btn btn-icon" id="btnTheme" title="Theme: System (Click to switch)" aria-label="Switch color theme">
+          <span id="themeIcon"></span>
+        </button>
+        <button type="button" class="btn btn-primary" id="exportBtn">
+          <span class="btn-label-desktop">Export PDF</span>
+          <svg class="btn-icon-nudge" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="hero-header">
+      <div>
+        <h1 class="hero-title">Support Call &amp; Ticket <span class="muted-ink">Quality Review</span></h1>
+        <p class="hero-sub">Client-side PII redaction, root-cause split (Agent Skill vs. System/KB Fix), and local calibration memory—zero seat tax.</p>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <!-- LEFT STICKY TELEMETRY & CONTROLS -->
+      <aside class="glass-card sticky-panel specular-card" aria-label="Score summary and controls">
+        <div class="score-hero">
+          <div class="score-ring" id="totalBadge">
+            <span class="score-number" id="totalNumber">100%</span>
+            <span class="score-band-tag" id="totalBandTag">Strong</span>
+          </div>
+          <div class="score-meta">
+            <h2 class="score-band-title" id="totalBandLabel">Strong Performance</h2>
+            <div class="score-points" id="totalPoints">100.0 / 100.0 pts applicable</div>
+            <div class="score-excluded" id="excludedPointsNote" hidden></div>
+          </div>
+        </div>
+
+        <div class="metric-strip">
+          <div class="metric-card">
+            <div class="metric-label">Agent Skill</div>
+            <div class="metric-value" id="metricAgentGaps">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">System / KB</div>
+            <div class="metric-value" id="metricSystemGaps">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Overrides</div>
+            <div class="metric-value" id="metricOverrides">0</div>
+          </div>
+        </div>
+
+        <div class="flag-banner" id="flagBanner" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>Critical flag raised — requires manager review</span>
+        </div>
+
+        <div class="cat-bars" id="catBars" aria-hidden="true"></div>
+        <div class="cat-pills-compact" id="catPillsCompact" aria-hidden="true"></div>
+
+        <div class="panel-controls screen-only">
+          <div class="control-group">
+            <label for="presetSelect">Rubric Preset</label>
+            <select id="presetSelect">
+              <option value="dtc">DTC Ecommerce (Orders, Subscriptions, Reviews)</option>
+              <option value="b2b">B2B SaaS (SLA, Triage, Account Context)</option>
+              <option value="agency">Multi-Client Agency (SOPs, Brand Voice)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label>Rubric Depth</label>
+            <div class="segmented-toggle" role="group" aria-label="Rubric depth">
+              <button type="button" class="seg-btn active" id="modeCoreBtn" data-mode="core">Core 8-Item</button>
+              <button type="button" class="seg-btn" id="modeFullBtn" data-mode="full">Full 16-Item</button>
+            </div>
+          </div>
+
+          <label class="checkbox-pill">
+            <input type="checkbox" id="cancellationToggle" />
+            <span>Cancellation / non-promotional call (excludes closing survey/review pitch from scoring)</span>
+          </label>
+
+          <div class="panel-actions-grid">
+            <button type="button" class="btn btn-primary" id="btnSaveEval">Save to Ledger</button>
+            <button type="button" class="btn" id="btnExportJson">Export JSON</button>
+            <button type="button" class="btn" id="btnSyncConfig">Cloud Sync</button>
+            <button type="button" class="btn" id="btnResetForm">Reset Form</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT MAIN WORKFLOW -->
+      <div class="main-column">
+        <!-- 1. Client-Side PII Scrubber + Transcript Drawer -->
+        <section class="glass-card specular-card screen-only" aria-label="PII Scrubber and Transcript Pre-fill">
+          <div class="drawer-header" id="transcriptDrawerToggle" role="button" tabindex="0" aria-expanded="true">
+            <div class="drawer-title-wrap">
+              <div class="drawer-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
+              <div>
+                <h2 class="drawer-title">Client-Side PII Scrubber &amp; Transcript Drawer</h2>
+                <p class="drawer-sub">Redacts emails, phones, cards &amp; addresses locally in your browser before any AI prompt.</p>
+              </div>
+            </div>
+            <svg id="drawerChevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
+          </div>
+
+          <div class="drawer-body" id="transcriptDrawerBody">
+            <div class="pii-badges" id="piiSummaryBadges">
+              <span class="pii-badge neutral">No transcript pasted yet</span>
+            </div>
+
+            <textarea id="rawTranscript" rows="4" placeholder="Paste raw call transcript or ticket thread here... Emails, phone numbers, card digits, and street addresses are masked locally in real time."></textarea>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center;">
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" id="btnLoadSample">Load Sample (with PII)</button>
+                <button type="button" class="btn btn-sm" id="btnToggleRedacted">Preview Redacted</button>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" id="btnCopyPrompt">Copy Redacted AI Prompt</button>
+                <button type="button" class="btn btn-sm btn-primary" id="btnRunAiGrade">AI Pre-Fill (BYO Key)</button>
+              </div>
+            </div>
+
+            <div class="redacted-preview" id="redactedPreview" hidden></div>
+
+            <div class="ai-config-grid" id="aiConfigBox" hidden>
+              <div>
+                <label class="comment-label" for="aiProvider">Provider</label>
+                <select id="aiProvider">
+                  <option value="gemini">Gemini API</option>
+                  <option value="openai">OpenAI-Compatible</option>
+                </select>
+              </div>
+              <div>
+                <label class="comment-label" for="aiApiKey">API Key (stored locally only)</label>
+                <input type="password" id="aiApiKey" placeholder="Paste Gemini or OpenAI key..." />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Call / Ticket Metadata -->
+        <section class="glass-card specular-card" aria-label="Interaction details">
+          <div class="meta-grid">
+            <div class="meta-field">
+              <label for="agentName">Agent Name</label>
+              <input type="text" id="agentName" data-print-target="print-agentName" placeholder="e.g. Jordan Rivera" />
+              <div class="print-value print-only" id="print-agentName"></div>
+            </div>
+            <div class="meta-field">
+              <label for="evaluatorName">Evaluator</label>
+              <input type="text" id="evaluatorName" data-print-target="print-evaluatorName" placeholder="e.g. Alex Chen" />
+              <div class="print-value print-only" id="print-evaluatorName"></div>
+            </div>
+            <div class="meta-field">
+              <label for="callDate">Interaction Date</label>
+              <input type="date" id="callDate" data-print-target="print-callDate" />
+              <div class="print-value print-only" id="print-callDate"></div>
+            </div>
+            <div class="meta-field">
+              <label for="reviewDate">Review Date</label>
+              <input type="date" id="reviewDate" data-print-target="print-reviewDate" />
+              <div class="print-value print-only" id="print-reviewDate"></div>
+            </div>
+            <div class="meta-field span-full">
+              <label for="orderRef">Ticket / Order Reference &amp; Topic</label>
+              <input type="text" id="orderRef" data-print-target="print-orderRef" placeholder="e.g. #TK-4092 — Subscription pause &amp; shipping inquiry" />
+              <div class="print-value print-only" id="print-orderRef"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Scoring Categories -->
+        <main id="grid" aria-label="Scoring categories" style="display:flex; flex-direction:column; gap:16px;"></main>
+
+        <!-- 4. Critical Flags -->
+        <section class="glass-card critical-card" aria-label="Critical flags">
+          <div class="cat-card-header">
+            <h2 class="cat-name" style="color:var(--accent-rose);">Critical / Zero-Tolerance Flags</h2>
+          </div>
+          <p class="cat-spirit">Sit outside the 100-point score. They flag compliance, security, or trust risks regardless of how well the rest of the interaction went.</p>
+          <div id="criticalFlags"></div>
+        </section>
+
+        <!-- 5. Dual Action Output: 1-on-1 Coaching Plan vs Ops / KB Backlog -->
+        <section class="dual-output-grid" aria-label="Action queues">
+          <div class="glass-card specular-card">
+            <h2 class="cat-name" style="margin-bottom:6px;">1-on-1 Coaching Plan</h2>
+            <p class="cat-spirit" style="margin-bottom:10px;">Items marked <strong>Agent Skill</strong> at 0% or 50%.</p>
+            <div id="coachingQueue"><p class="queue-empty">No agent skill gaps flagged yet.</p></div>
+          </div>
+          <div class="glass-card specular-card">
+            <h2 class="cat-name" style="margin-bottom:6px; color:var(--accent-teal);">Ops / KB / Bot Backlog</h2>
+            <p class="cat-spirit" style="margin-bottom:10px;">Items marked <strong>System / KB / Bot Fix</strong> (excluded from rep score).</p>
+            <div id="opsQueue"><p class="queue-empty">No system or KB fixes flagged yet.</p></div>
+          </div>
+        </section>
+
+        <!-- 6. General Comments -->
+        <section class="glass-card specular-card" aria-label="General comments">
+          <h2 class="cat-name" style="margin-bottom:10px;">General Coaching Summary</h2>
+          <textarea id="generalComments" class="screen-only" rows="3" placeholder="Overall summary, 30-day behavioral focus, or follow-up notes..."></textarea>
+          <div class="print-value print-only" id="print-generalComments"></div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="page-footer">
+      <div>CSR QA Studio · Local-First Quality &amp; Calibration Scorecard</div>
+      <div id="printDate"></div>
+    </footer>
+  </div>
+
+  <!-- MODAL: LEDGER & OVERRIDE MEMORY -->
+  <div class="modal-backdrop" id="ledgerModal" hidden role="dialog" aria-modal="true" aria-labelledby="ledgerModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="ledgerModalTitle">Evaluation Ledger &amp; Calibration Memory</h2>
+        <button type="button" class="btn btn-sm" data-close-modal="ledgerModal">Close</button>
+      </div>
+      <p class="drawer-sub" style="margin-bottom:14px;">Stored locally in your browser. Export JSON to share or back up, or import a teammate's evaluation.</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <label class="btn btn-sm" style="cursor:pointer;">
+          Import JSON
+          <input type="file" id="importJsonFile" accept=".json,application/json" hidden />
+        </label>
+        <button type="button" class="btn btn-sm" id="btnExportAllLedger">Export All Ledger JSON</button>
+      </div>
+      <div class="table-wrap" id="ledgerTableWrap"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: BLIND CALIBRATION -->
+  <div class="modal-backdrop" id="calibrateModal" hidden role="dialog" aria-modal="true" aria-labelledby="calibrateModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="calibrateModalTitle">Blind Calibration Diff</h2>
+        <button type="button" class="btn btn-sm" data-close-modal="calibrateModal">Close</button>
+      </div>
+      <p class="drawer-sub" style="margin-bottom:14px;">Compare your current scorecard against a second reviewer's JSON to highlight only the criteria where scores diverged.</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <label class="btn btn-sm btn-primary" style="cursor:pointer;">
+          Load Reviewer B JSON
+          <input type="file" id="calibrateFileB" accept=".json,application/json" hidden />
+        </label>
+        <select id="calibrateSavedB" style="width:auto; min-width:220px;">
+          <option value="">Or pick from saved Ledger...</option>
+        </select>
+      </div>
+      <div id="calibrateDiffResults"><p class="queue-empty">Select a second evaluation to compare item-by-item.</p></div>
+    </div>
+  </div>
+
+  <!-- MODAL: CLOUD SYNC PLUMBING (GAS / GDRIVE READY) -->
+  <div class="modal-backdrop" id="syncModal" hidden role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="syncModalTitle">Google Drive / Apps Script Sync Plumbing</h2>
+        <button type="button" class="btn btn-sm" data-close-modal="syncModal">Close</button>
+      </div>
+      <p class="drawer-sub" style="margin-bottom:14px;">
+        By default, all evaluations and calibration overrides stay 100% local in <code>localStorage</code>.
+        If your team connects a Google Apps Script Web App endpoint for shared Google Drive / Sheets sync, configure it below.
+      </p>
+      <div class="control-group" style="margin-bottom:12px;">
+        <label for="gasWebhookUrl">Google Apps Script Web App URL (Optional)</label>
+        <input type="url" id="gasWebhookUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; align-items:center;">
+        <span id="syncStatusText" class="pii-badge neutral">Mode: Local-First (localStorage)</span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-sm" id="btnClearSync">Use Local Only</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnSaveSync">Save Endpoint</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================================
+   * 1. SYSTEM-DEFAULT THEME ENGINE (System -> Dark -> Light)
+   * ========================================================================= */
+  var THEME_MODES = ['system', 'dark', 'light'];
+  var sysMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+  var themeMode = 'system';
+  try {
+    var savedTheme = localStorage.getItem('app_theme');
+    if (THEME_MODES.indexOf(savedTheme) !== -1) themeMode = savedTheme;
+  } catch (_) {}
+
+  function getThemeIconSvg(mode) {
+    if (mode === 'dark') {
+      return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    }
+    if (mode === 'light') {
+      return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+    }
+    return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>';
+  }
+
+  function applyTheme(mode) {
+    themeMode = mode;
+    var resolved = mode === 'system' ? (sysMedia && sysMedia.matches ? 'light' : 'dark') : mode;
+    document.documentElement.setAttribute('data-theme', resolved);
+    var bgHex = resolved === 'light' ? '#F3F7F5' : '#060A08';
+    document.documentElement.style.backgroundColor = bgHex;
+    var metaTheme = document.getElementById('metaThemeColor');
+    if (metaTheme) metaTheme.setAttribute('content', bgHex);
+    var btn = document.getElementById('btnTheme');
+    var iconWrap = document.getElementById('themeIcon');
+    if (iconWrap) iconWrap.innerHTML = getThemeIconSvg(mode);
+    if (btn) {
+      var label = 'Theme: ' + mode.charAt(0).toUpperCase() + mode.slice(1) + ' (click to cycle)';
+      btn.title = label;
+      btn.setAttribute('aria-label', label);
+    }
+    try { localStorage.setItem('app_theme', mode); } catch (_) {}
+  }
+
+  if (sysMedia && sysMedia.addEventListener) {
+    sysMedia.addEventListener('change', function () {
+      if (themeMode === 'system') applyTheme('system');
+    });
+  }
+  applyTheme(themeMode);
+
+  /* =========================================================================
+   * 2. MULTI-TENANT RUBRIC PRESETS (Unbranded, Core 8 vs Full 16)
+   * ========================================================================= */
+  var BAND_THRESHOLDS = { low: 70, mid: 85 };
+
+  var RUBRIC_PRESETS = {
+    dtc: {
+      label: 'DTC Ecommerce',
+      categories: [
+        {
+          key: 'A', name: 'Ownership & Assertiveness', weight: 10,
+          spirit: 'Customers reach out to feel they have reached a capable human who is genuinely in control of solving their issue.',
+          items: [
+            { id: 'A1', core: true, points: 5, text: 'Does the rep take clear ownership from the greeting — confident and steady, not tentative?',
+              spirit: 'An assured opening sets the tone for the interaction. Visible hesitation undercuts trust before the problem is even discussed.' },
+            { id: 'A2', core: false, points: 5, text: 'Does the rep drive the interaction forward proactively rather than making the customer ask one thing at a time?',
+              spirit: 'If the customer has to fish for basic next steps or shipping timelines piece by piece, the experience feels harder than it needed to be.' }
+          ]
+        },
+        {
+          key: 'B', name: 'Understanding & Order Accuracy', weight: 12,
+          spirit: 'Getting the core account facts right on the first pass and grasping the full context.',
+          items: [
+            { id: 'B1', core: true, points: 6, text: 'Are core facts (name, order #, item/SKU) captured accurately on the first pass?',
+              spirit: 'A misheard name or transposed order digit erodes confidence fast and risks updating the wrong account.' },
+            { id: 'B2', core: false, points: 6, text: 'Does the rep account for prior channel context (e.g. a chatbot answer or email thread) before proposing a fix?',
+              spirit: 'Solving only the surface question while ignoring conflicting prior bot/email context leaves the real concern unresolved.' }
+          ]
+        },
+        {
+          key: 'C', name: 'Resolution & Education Quality', weight: 25,
+          spirit: 'The actual deliverable of the interaction. Everything else supports getting the right outcome executed clearly.',
+          items: [
+            { id: 'C1', core: true, points: 8, text: 'Is the correct resolution identified and actually executed during the interaction?',
+              spirit: 'The core job: was the right action completed — not merely discussed or promised?' },
+            { id: 'C2', core: false, points: 5, text: 'Where relevant, does the rep briefly explain the why behind the policy, product, or system outcome?',
+              spirit: 'A concise explanation turns a transaction into something the customer understands and trusts rather than a black box.' },
+            { id: 'C3', core: false, points: 6, text: 'When something cannot be closed immediately, is the next step specific (what / when / how)?',
+              spirit: '"We will follow up" is not a plan. A concrete timeframe and channel prevents an avoidable repeat contact.' },
+            { id: 'C4', core: true, points: 6, text: 'Does the rep proactively flag foreseeable future snags (e.g. subscription renewal dates or return windows)?',
+              spirit: 'Flagging a snag before it happens is worth far more than fixing an angry surprise later.' }
+          ]
+        },
+        {
+          key: 'D', name: 'Recap & Full-Concern Close', weight: 20,
+          spirit: 'Ensuring every concern is surfaced, confirmed, and closed with zero loose ends.',
+          items: [
+            { id: 'D1', core: true, points: 7, text: 'Does the rep explicitly recap what was resolved or agreed before closing?',
+              spirit: 'A clear recap confirms both people are leaving the interaction with the exact same understanding.' },
+            { id: 'D2', core: false, points: 7, text: 'Does the rep ask a genuine, open "anything else?" and leave space for a real answer?',
+              spirit: 'A real, unhurried check catches the second issue before it becomes a second ticket or a negative review.' },
+            { id: 'D3', core: false, points: 6, text: 'Does the customer’s closing language signal genuine resolution rather than a rushed sign-off?',
+              spirit: 'The strongest signal of a well-handled interaction is whether the customer sounds genuinely settled at the end.' }
+          ]
+        },
+        {
+          key: 'E', name: 'Positioning & Review / CSAT Invite', weight: 20,
+          spirit: 'Turning a well-solved problem into visible customer advocacy without sounding pushy.',
+          items: [
+            { id: 'E1', core: false, points: 8, text: 'Does the rep narrate the care or effort behind the fix rather than stating facts flatly?',
+              spirit: 'Genuine care only translates into high CSAT and reviews when the customer hears what was done on their behalf.' },
+            { id: 'E2', core: true, points: 12, text: 'Does the rep invite feedback or a public review only after confirming the issue is resolved?', conditional: 'cancellation',
+              spirit: 'Timing matters: only invite a survey or review once the customer is genuinely happy with the outcome.' }
+          ]
+        },
+        {
+          key: 'F', name: 'Brand Voice & Trust', weight: 13,
+          spirit: 'Warm, credible, human tone — especially during sensitive trust or cancellation moments.',
+          items: [
+            { id: 'F1', core: true, points: 4, text: 'Does the tone feel warm, empathetic, and human — never robotic or scripted-cold?',
+              spirit: 'Customers should feel they are talking to a real person who cares, not reading a macro.' },
+            { id: 'F2', core: false, points: 4, text: 'If trust or legitimacy doubts surface, does the rep address them directly and reassuringly?',
+              spirit: 'Addressing skepticism head-on protects brand trust far better than deflecting.' },
+            { id: 'F3', core: true, points: 5, text: 'When a retention offer is made, is it framed as optional and dropped immediately if the customer still wants to cancel?',
+              spirit: 'Honoring "I want to cancel" immediately prevents save attempts from turning into dark-pattern complaints.' }
+          ]
+        }
+      ]
+    },
+    b2b: {
+      label: 'B2B SaaS',
+      categories: [
+        {
+          key: 'A', name: 'Triage & Ownership', weight: 10,
+          spirit: 'Technical buyers expect crisp ownership, clear severity assessment, and zero ping-ponging.',
+          items: [
+            { id: 'A1', core: true, points: 5, text: 'Does the rep acknowledge impact/urgency and take clear ownership from the first response?',
+              spirit: 'Establishing ownership early reduces executive escalation pressure.' },
+            { id: 'A2', core: false, points: 5, text: 'Does the rep gather environment/repro details in one structured pass instead of piecemeal?',
+              spirit: 'Asking for logs, workspace ID, and timestamps upfront saves days of back-and-forth.' }
+          ]
+        },
+        {
+          key: 'B', name: 'Account & Technical Context', weight: 12,
+          spirit: 'Verifying plan tier, workspace configuration, and prior ticket history before diagnosing.',
+          items: [
+            { id: 'B1', core: true, points: 6, text: 'Are workspace ID, user role, and plan entitlements verified accurately?',
+              spirit: 'Giving advice for the wrong tier or permission level wastes engineering and customer time.' },
+            { id: 'B2', core: false, points: 6, text: 'Does the rep review linked Jira/linear issues or prior thread notes before replying?',
+              spirit: 'Repeating already-answered troubleshooting steps signals the rep did not read the thread.' }
+          ]
+        },
+        {
+          key: 'C', name: 'Resolution, Workaround & Docs', weight: 25,
+          spirit: 'Delivering an accurate fix or actionable workaround backed by clear documentation.',
+          items: [
+            { id: 'C1', core: true, points: 8, text: 'Is the root cause resolved or a verified workaround provided?',
+              spirit: 'Unblocking the customer’s workflow is the primary deliverable.' },
+            { id: 'C2', core: false, points: 5, text: 'Does the rep explain the technical "why" and link the relevant KB/API doc?',
+              spirit: 'Sharing the underlying mechanism empowers admins to self-serve next time.' },
+            { id: 'C3', core: false, points: 6, text: 'If escalated to Engineering, is a concrete SLA / next-update timestamp given?',
+              spirit: 'Open-ended escalations without an update cadence drive follow-up pings.' },
+            { id: 'C4', core: true, points: 6, text: 'Does the rep flag downstream impacts (e.g. webhooks, billing seats, SSO)?',
+              spirit: 'Proactively warning about side effects prevents secondary outages.' }
+          ]
+        },
+        {
+          key: 'D', name: 'Confirmation & Clean Close', weight: 20,
+          spirit: 'Verifying the fix actually worked in the customer’s environment before closing.',
+          items: [
+            { id: 'D1', core: true, points: 7, text: 'Does the rep summarize the configuration/fix applied and confirm it works?',
+              spirit: 'Written confirmation creates a clean audit trail for the customer’s team.' },
+            { id: 'D2', core: false, points: 7, text: 'Does the rep check for any remaining blockers before marking solved?',
+              spirit: 'Prevents premature ticket closures and CSAT hits.' },
+            { id: 'D3', core: false, points: 6, text: 'Does the customer confirm the workflow is unblocked?',
+              spirit: 'True resolution is verified by the user, not assumed by the rep.' }
+          ]
+        },
+        {
+          key: 'E', name: 'Value Framing & CSAT', weight: 20,
+          spirit: 'Reinforcing partnership and inviting feedback after successful resolution.',
+          items: [
+            { id: 'E1', core: false, points: 8, text: 'Does the rep frame the fix around the customer’s business goal or timeline?',
+              spirit: 'Connecting technical help to business continuity builds renewal confidence.' },
+            { id: 'E2', core: true, points: 12, text: 'Does the rep invite CSAT / feedback once the blocker is confirmed cleared?', conditional: 'cancellation',
+              spirit: 'Never ask for a rating while an outage or bug is still unresolved.' }
+          ]
+        },
+        {
+          key: 'F', name: 'Professionalism & Trust', weight: 13,
+          spirit: 'Transparent, jargon-calibrated, blame-free communication.',
+          items: [
+            { id: 'F1', core: true, points: 4, text: 'Is the tone calm, concise, and calibrated to the customer’s technical fluency?',
+              spirit: 'Avoid both condescending over-simplification and unexplained jargon.' },
+            { id: 'F2', core: false, points: 4, text: 'Are security/compliance questions answered accurately without speculation?',
+              spirit: 'Never guess on SOC2, GDPR, or data-handling commitments.' },
+            { id: 'F3', core: true, points: 5, text: 'If downgrading or churning, is the request handled cleanly without friction?',
+              spirit: 'Respectful offboarding preserves future win-back potential.' }
+          ]
+        }
+      ]
+    },
+    agency: {
+      label: 'Multi-Client Agency',
+      categories: [
+        {
+          key: 'A', name: 'Client Persona & Ownership', weight: 10,
+          spirit: 'Seamless representation of the client’s brand without revealing third-party BPO seams.',
+          items: [
+            { id: 'A1', core: true, points: 5, text: 'Does the rep open with confident ownership matching the assigned client’s greeting SOP?',
+              spirit: 'Customers should never feel they reached a disconnected outsourced queue.' },
+            { id: 'A2', core: false, points: 5, text: 'Does the rep guide the conversation proactively without unnecessary holds or transfers?',
+              spirit: 'Smooth pacing protects the client’s brand perception.' }
+          ]
+        },
+        {
+          key: 'B', name: 'SOP & Account Verification', weight: 12,
+          spirit: 'Zero cross-client mix-ups; strict adherence to the active client’s verification rules.',
+          items: [
+            { id: 'B1', core: true, points: 6, text: 'Are customer identity and client-specific account fields verified accurately?',
+              spirit: 'Mixing up policies or macros between client accounts is a high-severity agency risk.' },
+            { id: 'B2', core: false, points: 6, text: 'Did the rep check internal client notes/macros before responding?',
+              spirit: 'Client playbooks change weekly; relying on memory causes policy drift.' }
+          ]
+        },
+        {
+          key: 'C', name: 'Resolution & Playbook Execution', weight: 25,
+          spirit: 'Executing the client’s exact resolution matrix and documenting edge cases.',
+          items: [
+            { id: 'C1', core: true, points: 8, text: 'Was the client-approved resolution executed accurately?',
+              spirit: 'Correct action within the client’s refund/credit authority.' },
+            { id: 'C2', core: false, points: 5, text: 'Did the rep explain the outcome clearly without blaming "client policy" or "the system"?',
+              spirit: 'Own the explanation on behalf of the brand.' },
+            { id: 'C3', core: false, points: 6, text: 'If escalated to the client’s internal team, were all required fields/tags populated?',
+              spirit: 'Clean handoffs are what clients pay an agency for.' },
+            { id: 'C4', core: true, points: 6, text: 'Did the rep flag any broken macro or outdated client SOP?',
+              spirit: 'Continuous feedback loops keep multi-client quality high.' }
+          ]
+        },
+        {
+          key: 'D', name: 'Recap & Ticket Hygiene', weight: 20,
+          spirit: 'Clean customer close plus accurate internal disposition tagging.',
+          items: [
+            { id: 'D1', core: true, points: 7, text: 'Did the rep recap the resolution clearly before closing?',
+              spirit: 'Prevents repeat contacts that inflate client ticket volume.' },
+            { id: 'D2', core: false, points: 7, text: 'Did the rep check for any additional questions before ending?',
+              spirit: 'One-touch resolution protects client FCR metrics.' },
+            { id: 'D3', core: false, points: 6, text: 'Are internal tags, disposition codes, and summary notes accurate?',
+              spirit: 'Client reporting depends on clean tagging.' }
+          ]
+        },
+        {
+          key: 'E', name: 'CSAT & Brand Advocacy', weight: 20,
+          spirit: 'Protecting the client’s CSAT and public review targets.',
+          items: [
+            { id: 'E1', core: false, points: 8, text: 'Did the rep communicate genuine care and effort on the customer’s behalf?',
+              spirit: 'High-empathy delivery differentiates premium CX agencies.' },
+            { id: 'E2', core: true, points: 12, text: 'Was the client’s CSAT/review prompt delivered appropriately after resolution?', conditional: 'cancellation',
+              spirit: 'Only prompt for reviews when resolution is confirmed.' }
+          ]
+        },
+        {
+          key: 'F', name: 'Voice & Compliance', weight: 13,
+          spirit: 'Matching the client’s exact tone guidelines and compliance boundaries.',
+          items: [
+            { id: 'F1', core: true, points: 4, text: 'Does tone match the client’s brand voice guide (warm, formal, or playful)?',
+              spirit: 'Voice consistency across agents is the agency’s core promise.' },
+            { id: 'F2', core: false, points: 4, text: 'Were sensitive questions handled per the client’s approved script/guardrails?',
+              spirit: 'Prevents PR or legal missteps.' },
+            { id: 'F3', core: true, points: 5, text: 'Were cancellation/opt-out requests honored immediately without pushback?',
+              spirit: 'Zero dark patterns on client accounts.' }
+          ]
+        }
+      ]
+    }
+  };
+
+  var CRITICAL_FLAGS = [
+    { id: 'CF1', text: 'Insecure handling of sensitive payment or auth data (e.g., asking for full card number/CVV or passwords in plain text).' },
+    { id: 'CF2', text: 'Stating materially incorrect policy, pricing, or legal/compliance terms as fact.' },
+    { id: 'CF3', text: 'Rudeness, dismissiveness, or closing an interaction without a genuine resolution attempt.' }
+  ];
+
+  /* =========================================================================
+   * 3. STATE & STORAGE KEYS
+   * ========================================================================= */
+  var STORAGE_EVALS_KEY = 'qa_evaluations_v1';
+  var STORAGE_CAL_KEY = 'qa_calibration_ledger_v1';
+  var STORAGE_GAS_URL_KEY = 'qa_gas_webhook_url_v1';
+  var STORAGE_AI_KEY = 'qa_ai_config_v1';
+
+  var state = {
+    preset: 'dtc',
+    depth: 'core', // 'core' (8 items) | 'full' (16 items)
+    scores: {},    // itemId -> 100 | 50 | 0
+    comments: {},  // itemId -> string
+    rootCause: {}, // itemId -> 'agent' | 'system'
+    aiSuggested: {}, // itemId -> { score, snippet }
+    overridden: {},  // itemId -> boolean
+    flags: {},     // cfId -> boolean
+    collapsedCats: {} // catKey -> boolean
+  };
+
+  /* =========================================================================
+   * 4. GAS / GDRIVE SYNC PLUMBING (Local-First by default)
+   * ========================================================================= */
+  var QASyncAdapter = {
+    isGasNative: function () {
+      return typeof google !== 'undefined' && google.script && google.script.run;
+    },
+    getWebhookUrl: function () {
+      try { return localStorage.getItem(STORAGE_GAS_URL_KEY) || ''; } catch (_) { return ''; }
+    },
+    setWebhookUrl: function (url) {
+      try {
+        if (url) localStorage.setItem(STORAGE_GAS_URL_KEY, url.trim());
+        else localStorage.removeItem(STORAGE_GAS_URL_KEY);
+      } catch (_) {}
+      this.updateBadge();
+    },
+    updateBadge: function () {
+      var pill = document.getElementById('storageModePill');
+      var statusText = document.getElementById('syncStatusText');
+      var url = this.getWebhookUrl();
+      if (url) {
+        if (pill) pill.textContent = 'Local + GAS Sync';
+        if (statusText) {
+          statusText.textContent = 'Mode: Local + GAS Webhook Configured';
+          statusText.className = 'pii-badge';
+        }
+      } else {
+        if (pill) pill.textContent = 'Local-First';
+        if (statusText) {
+          statusText.textContent = 'Mode: Local-First (localStorage)';
+          statusText.className = 'pii-badge neutral';
+        }
+      }
+    },
+    syncEvaluation: function (payload) {
+      var url = this.getWebhookUrl();
+      if (!url) return Promise.resolve({ synced: false, mode: 'local' });
+      return fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'save_evaluation', payload: payload })
+      }).then(function () {
+        return { synced: true, mode: 'webhook' };
+      }).catch(function () {
+        return { synced: false, mode: 'webhook_error' };
+      });
+    }
+  };
+  window.QASyncAdapter = QASyncAdapter;
+
+  /* =========================================================================
+   * 5. CLIENT-SIDE PII SCRUBBER
+   * ========================================================================= */
+  function scrubPII(text) {
+    if (!text) return { redacted: '', counts: { email: 0, phone: 0, card: 0, addr: 0 } };
+    var counts = { email: 0, phone: 0, card: 0, addr: 0 };
+    var out = text;
+
+    // 1. Credit/Debit cards (13-19 digits with optional spaces/dashes)
+    out = out.replace(/\b(?:\d[ -]*?){13,19}\b/g, function () {
+      counts.card += 1;
+      return '[CARD_' + counts.card + ']';
+    });
+
+    // 2. Emails
+    out = out.replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, function () {
+      counts.email += 1;
+      return '[EMAIL_' + counts.email + ']';
+    });
+
+    // 3. Phone numbers (US & international formats)
+    out = out.replace(/(?:\+?\d{1,3}[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]?\d{3}[\s.-]?\d{4}\b/g, function () {
+      counts.phone += 1;
+      return '[PHONE_' + counts.phone + ']';
+    });
+
+    // 4. Street addresses (e.g. "123 Main St", "742 Evergreen Terrace Apt 3B")
+    out = out.replace(/(?<!#)\b\d{1,5}\s+(?:[A-Z][A-Za-z0-9.-]*\s+){1,4}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln|Way|Court|Ct|Place|Pl|Terrace|Ter|Circle|Cir|Parkway|Pkwy|Trail|Trl)\b\.?(?:\s*(?:Apt|Suite|Ste|Unit|#)\s*[A-Za-z0-9-]+)?/g, function () {
+      counts.addr += 1;
+      return '[ADDR_' + counts.addr + ']';
+    });
+
+    return { redacted: out, counts: counts };
+  }
+
+  function updatePiiDisplay() {
+    var raw = document.getElementById('rawTranscript').value;
+    var res = scrubPII(raw);
+    var badgesEl = document.getElementById('piiSummaryBadges');
+    var previewEl = document.getElementById('redactedPreview');
+    previewEl.textContent = res.redacted || '(Empty transcript)';
+
+    var total = res.counts.email + res.counts.phone + res.counts.card + res.counts.addr;
+    if (!raw.trim()) {
+      badgesEl.innerHTML = '<span class="pii-badge neutral">No transcript pasted yet</span>';
+      return res;
+    }
+    if (total === 0) {
+      badgesEl.innerHTML = '<span class="pii-badge">0 PII tokens detected — safe to prompt</span>';
+      return res;
+    }
+    var parts = [];
+    if (res.counts.email) parts.push('<span class="pii-badge">' + res.counts.email + ' email' + (res.counts.email > 1 ? 's' : '') + ' masked</span>');
+    if (res.counts.phone) parts.push('<span class="pii-badge">' + res.counts.phone + ' phone' + (res.counts.phone > 1 ? 's' : '') + ' masked</span>');
+    if (res.counts.card) parts.push('<span class="pii-badge">' + res.counts.card + ' card' + (res.counts.card > 1 ? 's' : '') + ' masked</span>');
+    if (res.counts.addr) parts.push('<span class="pii-badge">' + res.counts.addr + ' address' + (res.counts.addr > 1 ? 'es' : '') + ' masked</span>');
+    badgesEl.innerHTML = parts.join('');
+    return res;
+  }
+
+  /* =========================================================================
+   * 6. HELPERS & RENDERING
+   * ========================================================================= */
+  function escapeHTML(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function showToast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+
+  function getActiveCategories() {
+    var presetObj = RUBRIC_PRESETS[state.preset] || RUBRIC_PRESETS.dtc;
+    return presetObj.categories.map(function (cat) {
+      var items = state.depth === 'core'
+        ? cat.items.filter(function (it) { return it.core; })
+        : cat.items;
+      return {
+        key: cat.key,
+        name: cat.name,
+        weight: items.reduce(function (acc, it) { return acc + it.points; }, 0),
+        spirit: cat.spirit,
+        items: items
+      };
+    }).filter(function (cat) { return cat.items.length > 0; });
+  }
+
+  function getItemScore(id) {
+    return state.scores[id] !== undefined ? state.scores[id] : 100;
+  }
+
+  function getRootCause(id) {
+    return state.rootCause[id] || 'agent';
+  }
+
+  function renderGrid() {
+    var cats = getActiveCategories();
+    var html = cats.map(function (cat) {
+      var isCollapsed = !!state.collapsedCats[cat.key];
+      var itemsHtml = cat.items.map(function (item) {
+        var score = getItemScore(item.id);
+        var rc = getRootCause(item.id);
+        var showRc = score < 100;
+        var aiInfo = state.aiSuggested[item.id];
+        var isOverridden = !!state.overridden[item.id];
+        var aiBadge = '';
+        if (isOverridden) {
+          aiBadge = '<span class="item-ai-badge overridden">Human Override</span>';
+        } else if (aiInfo) {
+          aiBadge = '<span class="item-ai-badge">AI Suggested</span>';
+        }
+
+        var condHtml = item.conditional === 'cancellation'
+          ? '<div class="item-conditional">Excluded automatically when cancellation toggle is active.</div>'
+          : '';
+
+        return '' +
+          '<div class="item" data-id="' + item.id + '">' +
+            '<div class="item-head">' +
+              '<div class="item-id-group">' +
+                '<span class="item-id">' + item.id + '</span>' +
+                aiBadge +
+              '</div>' +
+              '<span class="item-pts" id="pts-' + item.id + '">' + item.points.toFixed(1) + ' / ' + item.points + ' pts</span>' +
+            '</div>' +
+            '<p class="item-text">' + escapeHTML(item.text) + '</p>' +
+            '<p class="item-spirit"><strong>Spirit:</strong> ' + escapeHTML(item.spirit) + '</p>' +
+            condHtml +
+            '<div class="item-controls-row">' +
+              '<div>' +
+                '<label class="visually-hidden" for="sel-' + item.id + '">Score for ' + item.id + '</label>' +
+                '<select class="screen-only" id="sel-' + item.id + '" data-item="' + item.id + '">' +
+                  '<option value="100"' + (score === 100 ? ' selected' : '') + '>✓ Fully done — 100%</option>' +
+                  '<option value="50"' + (score === 50 ? ' selected' : '') + '>◐ Partially done — 50%</option>' +
+                  '<option value="0"' + (score === 0 ? ' selected' : '') + '>✗ Not done — 0%</option>' +
+                '</select>' +
+                '<div class="print-value print-only" id="selprint-' + item.id + '"></div>' +
+              '</div>' +
+              '<div class="root-cause-wrap screen-only" id="rcwrap-' + item.id + '"' + (showRc ? '' : ' hidden') + '>' +
+                '<span class="root-cause-label">Root Cause</span>' +
+                '<div class="root-cause-pills">' +
+                  '<button type="button" class="rc-pill' + (rc === 'agent' ? ' active-agent' : '') + '" data-rc-item="' + item.id + '" data-rc="agent">Agent Skill</button>' +
+                  '<button type="button" class="rc-pill' + (rc === 'system' ? ' active-system' : '') + '" data-rc-item="' + item.id + '" data-rc="system">System / KB / Bot Fix</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<label class="comment-label" for="cmt-' + item.id + '">Evidence / Coaching Note</label>' +
+              '<textarea class="screen-only" id="cmt-' + item.id + '" data-cmt="' + item.id + '" rows="2" placeholder="Optional quote or coaching note...">' + escapeHTML(state.comments[item.id] || '') + '</textarea>' +
+              '<div class="print-value print-only" id="cmtprint-' + item.id + '"></div>' +
+            '</div>' +
+          '</div>';
+      }).join('');
+
+      return '' +
+        '<section class="glass-card specular-card cat-card' + (isCollapsed ? ' collapsed' : '') + '" data-cat="' + cat.key + '">' +
+          '<div class="cat-card-header">' +
+            '<div class="cat-title-wrap">' +
+              '<span class="cat-letter">' + cat.key + '</span>' +
+              '<h2 class="cat-name">' + escapeHTML(cat.name) + '</h2>' +
+            '</div>' +
+            '<div style="display:flex; align-items:center; gap:6px;">' +
+              '<span class="cat-weight-pill">' + cat.weight + ' pts</span>' +
+              '<button type="button" class="cat-accordion-btn" data-toggle-cat="' + cat.key + '" aria-label="Toggle category ' + cat.key + '">' +
+                '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>' +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+          '<p class="cat-spirit">' + escapeHTML(cat.spirit) + '</p>' +
+          '<div class="cat-progress">' +
+            '<div class="cat-progress-track"><div class="cat-progress-fill" id="fill-' + cat.key + '" style="width:100%"></div></div>' +
+            '<div class="cat-progress-label" id="catlabel-' + cat.key + '">' + cat.weight.toFixed(1) + ' / ' + cat.weight + ' pts</div>' +
+          '</div>' +
+          '<div class="cat-items-wrap">' + itemsHtml + '</div>' +
+        '</section>';
+    }).join('');
+
+    document.getElementById('grid').innerHTML = html;
+    renderCatBars(cats);
+    handleCancellationToggle();
+  }
+
+  function renderCatBars(cats) {
+    var barsHtml = cats.map(function (cat) {
+      return '' +
+        '<div class="cat-bar-row">' +
+          '<span class="cat-bar-letter">' + cat.key + '</span>' +
+          '<span class="cat-bar-track"><span class="cat-bar-fill" id="bar-' + cat.key + '"></span></span>' +
+          '<span class="cat-bar-pct" id="barpct-' + cat.key + '">100%</span>' +
+        '</div>';
+    }).join('');
+    document.getElementById('catBars').innerHTML = barsHtml;
+
+    var pillsHtml = cats.map(function (cat) {
+      return '<span class="cat-pill-mini" id="pillmini-' + cat.key + '">' + cat.key + ': 100%</span>';
+    }).join('');
+    document.getElementById('catPillsCompact').innerHTML = pillsHtml;
+  }
+
+  function renderCriticalFlags() {
+    var html = CRITICAL_FLAGS.map(function (f) {
+      var checked = !!state.flags[f.id];
+      return '' +
+        '<label class="flag-row">' +
+          '<input type="checkbox" class="screen-only flag-checkbox" id="flag-' + f.id + '" data-flag="' + f.id + '"' + (checked ? ' checked' : '') + ' />' +
+          '<span>' + escapeHTML(f.text) + '</span>' +
+        '</label>' +
+        '<div class="print-value print-only" id="flagprint-' + f.id + '"></div>';
+    }).join('');
+    document.getElementById('criticalFlags').innerHTML = html;
+  }
+
+  function getBand(pct) {
+    if (pct < BAND_THRESHOLDS.low) {
+      return { tag: 'Needs Coaching', title: 'Needs Coaching', color: 'var(--accent-rose)', bg: 'var(--accent-rose-soft)' };
+    }
+    if (pct < BAND_THRESHOLDS.mid) {
+      return { tag: 'Developing', title: 'Developing Consistency', color: 'var(--accent-amber)', bg: 'var(--accent-amber-soft)' };
+    }
+    return { tag: 'Strong', title: 'Strong Performance', color: 'var(--emerald-glow)', bg: 'var(--emerald-soft)' };
+  }
+
+  function handleCancellationToggle() {
+    var checked = document.getElementById('cancellationToggle').checked;
+    getActiveCategories().forEach(function (cat) {
+      cat.items.forEach(function (item) {
+        if (item.conditional === 'cancellation') {
+          var sel = document.getElementById('sel-' + item.id);
+          if (sel) sel.disabled = checked;
+        }
+      });
+    });
+    computeAndRender();
+  }
+
+  function computeAndRender() {
+    var cancellation = document.getElementById('cancellationToggle').checked;
+    var cats = getActiveCategories();
+    var totalEarned = 0;
+    var totalPossible = 0;
+    var excludedSystemPts = 0;
+    var agentGaps = [];
+    var systemGaps = [];
+
+    cats.forEach(function (cat) {
+      var catEarned = 0;
+      var catPossible = 0;
+
+      cat.items.forEach(function (item) {
+        var isNA = item.conditional === 'cancellation' && cancellation;
+        var ptsEl = document.getElementById('pts-' + item.id);
+        var rcWrap = document.getElementById('rcwrap-' + item.id);
+
+        if (isNA) {
+          if (ptsEl) ptsEl.textContent = 'N/A (cancellation)';
+          if (rcWrap) rcWrap.hidden = true;
+          return;
+        }
+
+        var pct = getItemScore(item.id);
+        var rc = getRootCause(item.id);
+        var isSystemFix = pct < 100 && rc === 'system';
+
+        if (rcWrap) rcWrap.hidden = !(pct < 100);
+
+        if (isSystemFix) {
+          excludedSystemPts += item.points;
+          if (ptsEl) ptsEl.textContent = 'Excluded (System/KB)';
+          systemGaps.push({ id: item.id, text: item.text, pct: pct, note: state.comments[item.id] || '' });
+          return;
+        }
+
+        var earned = item.points * (pct / 100);
+        catEarned += earned;
+        catPossible += item.points;
+        if (ptsEl) ptsEl.textContent = earned.toFixed(1) + ' / ' + item.points + ' pts';
+
+        if (pct < 100) {
+          agentGaps.push({ id: item.id, text: item.text, pct: pct, note: state.comments[item.id] || '' });
+        }
+      });
+
+      totalEarned += catEarned;
+      totalPossible += catPossible;
+
+      var catPct = catPossible > 0 ? (catEarned / catPossible * 100) : 100;
+      var fill = document.getElementById('fill-' + cat.key);
+      var lbl = document.getElementById('catlabel-' + cat.key);
+      if (fill) fill.style.width = catPct + '%';
+      if (lbl) lbl.textContent = catEarned.toFixed(1) + ' / ' + catPossible + ' pts (' + Math.round(catPct) + '%)';
+
+      var barFill = document.getElementById('bar-' + cat.key);
+      var barPct = document.getElementById('barpct-' + cat.key);
+      var pillMini = document.getElementById('pillmini-' + cat.key);
+      if (barFill) barFill.style.width = catPct + '%';
+      if (barPct) barPct.textContent = Math.round(catPct) + '%';
+      if (pillMini) pillMini.textContent = cat.key + ': ' + Math.round(catPct) + '%';
+    });
+
+    var overallPct = totalPossible > 0 ? (totalEarned / totalPossible * 100) : 100;
+    var band = getBand(overallPct);
+
+    document.getElementById('totalNumber').textContent = Math.round(overallPct) + '%';
+    document.getElementById('totalNumber').style.color = band.color;
+    document.getElementById('totalBandTag').textContent = band.tag;
+    document.getElementById('totalBandLabel').textContent = band.title;
+    document.getElementById('totalPoints').textContent = totalEarned.toFixed(1) + ' / ' + totalPossible.toFixed(1) + ' pts applicable';
+
+    var badge = document.getElementById('totalBadge');
+    badge.style.borderColor = band.color;
+    badge.style.background = band.bg;
+
+    var exclNote = document.getElementById('excludedPointsNote');
+    if (excludedSystemPts > 0) {
+      exclNote.hidden = false;
+      exclNote.textContent = excludedSystemPts.toFixed(1) + ' pts excluded (System / KB / Bot Fix)';
+    } else {
+      exclNote.hidden = true;
+    }
+
+    document.getElementById('metricAgentGaps').textContent = agentGaps.length;
+    document.getElementById('metricSystemGaps').textContent = systemGaps.length;
+    document.getElementById('metricOverrides').textContent = Object.keys(state.overridden).length;
+
+    var anyFlag = CRITICAL_FLAGS.some(function (f) { return !!state.flags[f.id]; });
+    document.getElementById('flagBanner').hidden = !anyFlag;
+
+    renderActionQueues(agentGaps, systemGaps);
+  }
+
+  function renderActionQueues(agentGaps, systemGaps) {
+    var coachEl = document.getElementById('coachingQueue');
+    var opsEl = document.getElementById('opsQueue');
+
+    if (agentGaps.length === 0) {
+      coachEl.innerHTML = '<p class="queue-empty">No agent skill gaps flagged yet.</p>';
+    } else {
+      coachEl.innerHTML = '<ul class="queue-list">' + agentGaps.map(function (g) {
+        return '<li><strong>' + g.id + ' (' + g.pct + '%):</strong> ' + escapeHTML(g.note || g.text) + '</li>';
+      }).join('') + '</ul>';
+    }
+
+    if (systemGaps.length === 0) {
+      opsEl.innerHTML = '<p class="queue-empty">No system or KB fixes flagged yet.</p>';
+    } else {
+      opsEl.innerHTML = '<ul class="queue-list">' + systemGaps.map(function (g) {
+        return '<li><strong>' + g.id + ' (Excluded):</strong> ' + escapeHTML(g.note || g.text) + '</li>';
+      }).join('') + '</ul>';
+    }
+  }
+
+  /* =========================================================================
+   * 7. LOCAL LEDGER, CALIBRATION MEMORY & BLIND CALIBRATION DIFF
+   * ========================================================================= */
+  function readStorageJson(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function writeStorageJson(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+  }
+
+  function updateLedgerCount() {
+    var list = readStorageJson(STORAGE_EVALS_KEY, []);
+    document.getElementById('ledgerCount').textContent = list.length;
+  }
+
+  function buildEvaluationPayload() {
+    return {
+      id: 'eval_' + Date.now(),
+      savedAt: new Date().toISOString(),
+      preset: state.preset,
+      depth: state.depth,
+      cancellation: document.getElementById('cancellationToggle').checked,
+      meta: {
+        agentName: document.getElementById('agentName').value.trim(),
+        evaluatorName: document.getElementById('evaluatorName').value.trim(),
+        callDate: document.getElementById('callDate').value,
+        reviewDate: document.getElementById('reviewDate').value,
+        orderRef: document.getElementById('orderRef').value.trim()
+      },
+      overallPct: parseInt(document.getElementById('totalNumber').textContent, 10) || 100,
+      scores: Object.assign({}, state.scores),
+      rootCause: Object.assign({}, state.rootCause),
+      comments: Object.assign({}, state.comments),
+      flags: Object.assign({}, state.flags),
+      generalComments: document.getElementById('generalComments').value.trim()
+    };
+  }
+
+  function recordCalibrationOverride(itemId, humanScore, rationale) {
+    var ledger = readStorageJson(STORAGE_CAL_KEY, []);
+    var snippet = '';
+    if (state.aiSuggested[itemId] && state.aiSuggested[itemId].snippet) {
+      snippet = state.aiSuggested[itemId].snippet;
+    } else {
+      var redacted = scrubPII(document.getElementById('rawTranscript').value).redacted;
+      snippet = redacted.slice(0, 180);
+    }
+    ledger.unshift({
+      itemId: itemId,
+      humanScore: humanScore,
+      rationale: rationale || 'Adjusted by reviewer',
+      redactedSnippet: snippet,
+      ts: new Date().toISOString()
+    });
+    if (ledger.length > 60) ledger = ledger.slice(0, 60);
+    writeStorageJson(STORAGE_CAL_KEY, ledger);
+  }
+
+  function saveCurrentEvaluation() {
+    var payload = buildEvaluationPayload();
+    var list = readStorageJson(STORAGE_EVALS_KEY, []);
+    list.unshift(payload);
+    writeStorageJson(STORAGE_EVALS_KEY, list);
+    updateLedgerCount();
+
+    QASyncAdapter.syncEvaluation(payload).then(function (res) {
+      if (res.synced) showToast('Saved to Ledger & synced to GAS');
+      else showToast('Saved locally to Evaluation Ledger');
+    });
+  }
+
+  function loadEvaluationIntoForm(ev) {
+    if (!ev) return;
+    state.preset = ev.preset || 'dtc';
+    state.depth = ev.depth || 'core';
+    state.scores = Object.assign({}, ev.scores || {});
+    state.rootCause = Object.assign({}, ev.rootCause || {});
+    state.comments = Object.assign({}, ev.comments || {});
+    state.flags = Object.assign({}, ev.flags || {});
+    state.aiSuggested = {};
+    state.overridden = {};
+
+    document.getElementById('presetSelect').value = state.preset;
+    document.getElementById('modeCoreBtn').classList.toggle('active', state.depth === 'core');
+    document.getElementById('modeFullBtn').classList.toggle('active', state.depth === 'full');
+    document.getElementById('cancellationToggle').checked = !!ev.cancellation;
+
+    if (ev.meta) {
+      document.getElementById('agentName').value = ev.meta.agentName || '';
+      document.getElementById('evaluatorName').value = ev.meta.evaluatorName || '';
+      document.getElementById('callDate').value = ev.meta.callDate || '';
+      document.getElementById('reviewDate').value = ev.meta.reviewDate || '';
+      document.getElementById('orderRef').value = ev.meta.orderRef || '';
+    }
+    document.getElementById('generalComments').value = ev.generalComments || '';
+
+    renderGrid();
+    renderCriticalFlags();
+    showToast('Loaded evaluation into workspace');
+  }
+
+  function renderLedgerModal() {
+    var list = readStorageJson(STORAGE_EVALS_KEY, []);
+    var wrap = document.getElementById('ledgerTableWrap');
+    if (list.length === 0) {
+      wrap.innerHTML = '<p class="queue-empty">No saved evaluations yet. Click "Save to Ledger" in the left panel to persist one.</p>';
+      return;
+    }
+    wrap.innerHTML = '' +
+      '<table>' +
+        '<thead><tr><th>Date</th><th>Agent</th><th>Ref</th><th>Score</th><th>Actions</th></tr></thead>' +
+        '<tbody>' +
+          list.map(function (ev, idx) {
+            var d = (ev.savedAt || '').slice(0, 10);
+            var agent = (ev.meta && ev.meta.agentName) || '—';
+            var ref = (ev.meta && ev.meta.orderRef) || '—';
+            return '' +
+              '<tr>' +
+                '<td style="font-family:var(--font-mono);">' + escapeHTML(d) + '</td>' +
+                '<td>' + escapeHTML(agent) + '</td>' +
+                '<td>' + escapeHTML(ref) + '</td>' +
+                '<td style="font-family:var(--font-mono); font-weight:700;">' + (ev.overallPct || 0) + '%</td>' +
+                '<td style="display:flex; gap:6px;">' +
+                  '<button type="button" class="btn btn-sm" data-load-idx="' + idx + '">Load</button>' +
+                  '<button type="button" class="btn btn-sm" data-del-idx="' + idx + '">Delete</button>' +
+                '</td>' +
+              '</tr>';
+          }).join('') +
+        '</tbody>' +
+      '</table>';
+  }
+
+  function populateCalibrateDropdown() {
+    var list = readStorageJson(STORAGE_EVALS_KEY, []);
+    var sel = document.getElementById('calibrateSavedB');
+    sel.innerHTML = '<option value="">Or pick from saved Ledger...</option>' +
+      list.map(function (ev, idx) {
+        var label = ((ev.meta && ev.meta.orderRef) || 'Untitled') + ' — ' + ((ev.meta && ev.meta.evaluatorName) || 'Reviewer') + ' (' + (ev.overallPct || 0) + '%)';
+        return '<option value="' + idx + '">' + escapeHTML(label) + '</option>';
+      }).join('');
+  }
+
+  function renderCalibrationDiff(evalB) {
+    var container = document.getElementById('calibrateDiffResults');
+    if (!evalB) {
+      container.innerHTML = '<p class="queue-empty">Select a second evaluation to compare item-by-item.</p>';
+      return;
+    }
+    var evalA = buildEvaluationPayload();
+    var cats = getActiveCategories();
+    var diffs = [];
+
+    cats.forEach(function (cat) {
+      cat.items.forEach(function (item) {
+        var sA = evalA.scores[item.id] !== undefined ? evalA.scores[item.id] : 100;
+        var sB = (evalB.scores && evalB.scores[item.id] !== undefined) ? evalB.scores[item.id] : 100;
+        if (sA !== sB) {
+          diffs.push({
+            id: item.id,
+            text: item.text,
+            sA: sA,
+            sB: sB,
+            cA: evalA.comments[item.id] || '—',
+            cB: (evalB.comments && evalB.comments[item.id]) || '—'
+          });
+        }
+      });
+    });
+
+    if (diffs.length === 0) {
+      container.innerHTML = '<div class="pii-badge">100% Agreement — zero divergent items between Reviewer A and Reviewer B.</div>';
+      return;
+    }
+
+    container.innerHTML = '<p style="font-size:12.5px; color:var(--accent-amber); margin:0 0 10px;"><strong>' + diffs.length + ' divergent item(s)</strong> found:</p>' +
+      diffs.map(function (d) {
+        return '' +
+          '<div class="diff-row">' +
+            '<div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:6px;">' +
+              '<span class="item-id">' + d.id + '</span>' +
+              '<span style="font-family:var(--font-mono); font-size:12px;">You: <strong>' + d.sA + '%</strong> vs Reviewer B: <strong>' + d.sB + '%</strong></span>' +
+            '</div>' +
+            '<div style="font-size:13px; margin-bottom:6px;">' + escapeHTML(d.text) + '</div>' +
+            '<div style="font-size:12px; color:var(--text-muted);"><strong>Your note:</strong> ' + escapeHTML(d.cA) + '<br><strong>Reviewer B:</strong> ' + escapeHTML(d.cB) + '</div>' +
+          '</div>';
+      }).join('');
+  }
+
+  /* =========================================================================
+   * 8. AI PROMPT BUILDER & BYO KEY PRE-FILL
+   * ========================================================================= */
+  function buildRedactedAiPrompt() {
+    var redacted = scrubPII(document.getElementById('rawTranscript').value).redacted;
+    var cats = getActiveCategories();
+    var calLedger = readStorageJson(STORAGE_CAL_KEY, []).slice(0, 6);
+    var rubricPayload = cats.map(function (c) {
+      return {
+        category: c.key + ' - ' + c.name,
+        items: c.items.map(function (it) { return { id: it.id, criterion: it.text, spirit: it.spirit }; })
+      };
+    });
+
+    return [
+      'You are a strict, calibrated Support QA Auditor.',
+      'Grade the REDACTED transcript below against each rubric item using ONLY 100 (fully done), 50 (partially done), or 0 (not done).',
+      'Return valid JSON array: [{"id":"A1","score":100,"rootCause":"agent"|"system","quote":"verbatim quote or short rationale"}].',
+      calLedger.length ? 'Calibration few-shot overrides from past human leads:\n' + JSON.stringify(calLedger, null, 2) : '',
+      'Rubric:\n' + JSON.stringify(rubricPayload, null, 2),
+      'Redacted Transcript:\n' + (redacted || '(No transcript provided)')
+    ].filter(Boolean).join('\n\n');
+  }
+
+  function runByoAiGrade() {
+    var raw = document.getElementById('rawTranscript').value.trim();
+    if (!raw) {
+      showToast('Paste a transcript first');
+      return;
+    }
+    var box = document.getElementById('aiConfigBox');
+    var key = document.getElementById('aiApiKey').value.trim();
+    var provider = document.getElementById('aiProvider').value;
+    if (!key) {
+      box.hidden = false;
+      showToast('Enter an API key or use "Copy Redacted AI Prompt"');
+      document.getElementById('aiApiKey').focus();
+      return;
+    }
+    writeStorageJson(STORAGE_AI_KEY, { provider: provider, key: key });
+    var prompt = buildRedactedAiPrompt();
+    showToast('Grading redacted transcript...');
+
+    var reqPromise;
+    if (provider === 'gemini') {
+      reqPromise = fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      }).then(function (r) { return r.json(); }).then(function (data) {
+        var txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0].text;
+        return JSON.parse(txt);
+      });
+    } else {
+      reqPromise = fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          messages: [{ role: 'user', content: prompt }]
+        })
+      }).then(function (r) { return r.json(); }).then(function (data) {
+        var txt = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+        var match = txt.match(/\[[\s\S]*\]/);
+        return JSON.parse(match ? match[0] : txt);
+      });
+    }
+
+    reqPromise.then(function (results) {
+      if (!Array.isArray(results)) throw new Error('Invalid AI response');
+      results.forEach(function (r) {
+        if (!r || !r.id) return;
+        var s = [0, 50, 100].indexOf(Number(r.score)) !== -1 ? Number(r.score) : 100;
+        state.scores[r.id] = s;
+        state.rootCause[r.id] = r.rootCause === 'system' ? 'system' : 'agent';
+        if (r.quote) state.comments[r.id] = r.quote;
+        state.aiSuggested[r.id] = { score: s, snippet: r.quote || '' };
+      });
+      renderGrid();
+      showToast('AI pre-fill applied — verify and override as needed');
+    }).catch(function () {
+      showToast('AI request failed — check key or use Copy Prompt');
+    });
+  }
+
+  /* =========================================================================
+   * 9. PRINT SYNC & SPECULAR CURSOR SPOTLIGHT
+   * ========================================================================= */
+  function syncPrintValues() {
+    document.querySelectorAll('[data-print-target]').forEach(function (inp) {
+      var target = document.getElementById(inp.dataset.printTarget);
+      if (target) target.textContent = inp.value ? inp.value : '—';
+    });
+
+    var cancellation = document.getElementById('cancellationToggle').checked;
+    getActiveCategories().forEach(function (cat) {
+      cat.items.forEach(function (item) {
+        var sel = document.getElementById('sel-' + item.id);
+        var printEl = document.getElementById('selprint-' + item.id);
+        if (printEl && sel) {
+          if (item.conditional === 'cancellation' && cancellation) {
+            printEl.textContent = 'N/A (cancellation)';
+          } else {
+            var opt = sel.options[sel.selectedIndex];
+            var rcNote = (getItemScore(item.id) < 100) ? ' [' + (getRootCause(item.id) === 'system' ? 'System / KB Fix' : 'Agent Skill') + ']' : '';
+            printEl.textContent = (opt ? opt.textContent : '') + rcNote;
+          }
+        }
+        var cmt = document.getElementById('cmt-' + item.id);
+        var cmtPrint = document.getElementById('cmtprint-' + item.id);
+        if (cmtPrint && cmt) cmtPrint.textContent = cmt.value.trim() ? cmt.value : '—';
+      });
+    });
+
+    CRITICAL_FLAGS.forEach(function (f) {
+      var chk = document.getElementById('flag-' + f.id);
+      var printEl = document.getElementById('flagprint-' + f.id);
+      if (printEl && chk) printEl.textContent = (chk.checked ? '☑ ' : '☐ ') + f.text;
+    });
+
+    var gc = document.getElementById('generalComments');
+    document.getElementById('print-generalComments').textContent = gc.value.trim() ? gc.value : '—';
+    document.getElementById('printDate').textContent = 'Generated ' + new Date().toLocaleDateString();
+  }
+
+  function initSpecularCards() {
+    document.addEventListener('pointermove', function (e) {
+      var card = e.target.closest && e.target.closest('.specular-card');
+      if (!card) return;
+      var rect = card.getBoundingClientRect();
+      card.style.setProperty('--mouse-x', (e.clientX - rect.left) + 'px');
+      card.style.setProperty('--mouse-y', (e.clientY - rect.top) + 'px');
+    });
+  }
+
+  /* =========================================================================
+   * 10. INIT & EVENT BINDING
+   * ========================================================================= */
+  document.addEventListener('DOMContentLoaded', function () {
+    var today = new Date().toISOString().slice(0, 10);
+    document.getElementById('reviewDate').value = today;
+
+    var savedAi = readStorageJson(STORAGE_AI_KEY, null);
+    if (savedAi) {
+      document.getElementById('aiProvider').value = savedAi.provider || 'gemini';
+      document.getElementById('aiApiKey').value = savedAi.key || '';
+    }
+
+    document.getElementById('gasWebhookUrl').value = QASyncAdapter.getWebhookUrl();
+    QASyncAdapter.updateBadge();
+    updateLedgerCount();
+    renderGrid();
+    renderCriticalFlags();
+    initSpecularCards();
+
+    // Theme 3-way cycle
+    document.getElementById('btnTheme').addEventListener('click', function () {
+      var next = THEME_MODES[(THEME_MODES.indexOf(themeMode) + 1) % THEME_MODES.length];
+      applyTheme(next);
+    });
+
+    // Side-Panel 380px toggle
+    document.getElementById('btnSidePanel').addEventListener('click', function () {
+      var on = document.body.classList.toggle('sidepanel-mode');
+      this.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+
+    // Preset & Depth
+    document.getElementById('presetSelect').addEventListener('change', function () {
+      state.preset = this.value;
+      renderGrid();
+    });
+
+    document.getElementById('modeCoreBtn').addEventListener('click', function () {
+      state.depth = 'core';
+      this.classList.add('active');
+      document.getElementById('modeFullBtn').classList.remove('active');
+      renderGrid();
+    });
+
+    document.getElementById('modeFullBtn').addEventListener('click', function () {
+      state.depth = 'full';
+      this.classList.add('active');
+      document.getElementById('modeCoreBtn').classList.remove('active');
+      renderGrid();
+    });
+
+    document.getElementById('cancellationToggle').addEventListener('change', handleCancellationToggle);
+
+    // Grid interactions (score select, root-cause pills, comments, accordion)
+    document.getElementById('grid').addEventListener('change', function (e) {
+      if (e.target.matches('select[data-item]')) {
+        var id = e.target.dataset.item;
+        var val = parseInt(e.target.value, 10);
+        state.scores[id] = val;
+        if (state.aiSuggested[id] && state.aiSuggested[id].score !== val) {
+          state.overridden[id] = true;
+          recordCalibrationOverride(id, val, state.comments[id]);
+        }
+        renderGrid();
+      }
+    });
+
+    document.getElementById('grid').addEventListener('input', function (e) {
+      if (e.target.matches('textarea[data-cmt]')) {
+        state.comments[e.target.dataset.cmt] = e.target.value;
+        computeAndRender();
+      }
+    });
+
+    document.getElementById('grid').addEventListener('click', function (e) {
+      var rcBtn = e.target.closest && e.target.closest('[data-rc-item]');
+      if (rcBtn) {
+        state.rootCause[rcBtn.dataset.rcItem] = rcBtn.dataset.rc;
+        renderGrid();
+        return;
+      }
+      var accBtn = e.target.closest && e.target.closest('[data-toggle-cat]');
+      if (accBtn) {
+        var k = accBtn.dataset.toggleCat;
+        state.collapsedCats[k] = !state.collapsedCats[k];
+        renderGrid();
+      }
+    });
+
+    document.getElementById('criticalFlags').addEventListener('change', function (e) {
+      if (e.target.classList.contains('flag-checkbox')) {
+        state.flags[e.target.dataset.flag] = e.target.checked;
+        computeAndRender();
+      }
+    });
+
+    // Transcript & PII Scrubber
+    var drawerToggle = document.getElementById('transcriptDrawerToggle');
+    var drawerBody = document.getElementById('transcriptDrawerBody');
+    drawerToggle.addEventListener('click', function () {
+      var hidden = !drawerBody.hidden;
+      drawerBody.hidden = hidden;
+      this.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+      document.getElementById('drawerChevron').style.transform = hidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    });
+
+    document.getElementById('rawTranscript').addEventListener('input', updatePiiDisplay);
+
+    document.getElementById('btnLoadSample').addEventListener('click', function () {
+      document.getElementById('rawTranscript').value =
+        'Customer (Sarah M., sarah.miller@example.com, +1 555-234-8910): Hi, I ordered #48219 to 742 Evergreen Terrace Apt 3B and my card 4111-2222-3333-4444 was charged twice.\n' +
+        'Agent: Hi Sarah, I see order #48219 right here. I have already processed the duplicate refund—it will settle in 3-5 business days. Also, your subscription renews on the 15th, so I paused it for next month just in case. Anything else I can help with today?';
+      updatePiiDisplay();
+      showToast('Sample loaded — PII masked locally');
+    });
+
+    document.getElementById('btnToggleRedacted').addEventListener('click', function () {
+      var prev = document.getElementById('redactedPreview');
+      prev.hidden = !prev.hidden;
+      updatePiiDisplay();
+    });
+
+    document.getElementById('btnCopyPrompt').addEventListener('click', function () {
+      var prompt = buildRedactedAiPrompt();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(prompt).then(function () {
+          showToast('Redacted AI prompt copied to clipboard');
+        });
+      } else {
+        showToast('Prompt ready (clipboard unavailable in this context)');
+      }
+    });
+
+    document.getElementById('btnRunAiGrade').addEventListener('click', runByoAiGrade);
+
+    // Save / Export / Reset
+    document.getElementById('btnSaveEval').addEventListener('click', saveCurrentEvaluation);
+    document.getElementById('btnExportJson').addEventListener('click', function () {
+      var payload = buildEvaluationPayload();
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'qa-scorecard-' + (payload.meta.orderRef || 'review').replace(/[^a-z0-9-_]/gi, '_') + '.json';
+      a.click();
+      showToast('Exported evaluation JSON');
+    });
+
+    document.getElementById('btnResetForm').addEventListener('click', function () {
+      state.scores = {};
+      state.comments = {};
+      state.rootCause = {};
+      state.aiSuggested = {};
+      state.overridden = {};
+      state.flags = {};
+      document.getElementById('agentName').value = '';
+      document.getElementById('orderRef').value = '';
+      document.getElementById('generalComments').value = '';
+      document.getElementById('rawTranscript').value = '';
+      document.getElementById('cancellationToggle').checked = false;
+      updatePiiDisplay();
+      renderGrid();
+      renderCriticalFlags();
+      showToast('Form reset');
+    });
+
+    // Modals
+    function openModal(id) { document.getElementById(id).hidden = false; }
+    function closeModal(id) { document.getElementById(id).hidden = true; }
+
+    document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+      btn.addEventListener('click', function () { closeModal(btn.dataset.closeModal); });
+    });
+
+    document.getElementById('btnLedger').addEventListener('click', function () {
+      renderLedgerModal();
+      openModal('ledgerModal');
+    });
+
+    document.getElementById('ledgerTableWrap').addEventListener('click', function (e) {
+      var loadBtn = e.target.closest && e.target.closest('[data-load-idx]');
+      if (loadBtn) {
+        var list = readStorageJson(STORAGE_EVALS_KEY, []);
+        loadEvaluationIntoForm(list[Number(loadBtn.dataset.loadIdx)]);
+        closeModal('ledgerModal');
+        return;
+      }
+      var delBtn = e.target.closest && e.target.closest('[data-del-idx]');
+      if (delBtn) {
+        var list2 = readStorageJson(STORAGE_EVALS_KEY, []);
+        list2.splice(Number(delBtn.dataset.delIdx), 1);
+        writeStorageJson(STORAGE_EVALS_KEY, list2);
+        updateLedgerCount();
+        renderLedgerModal();
+      }
+    });
+
+    document.getElementById('importJsonFile').addEventListener('change', function (e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed)) {
+            var existing = readStorageJson(STORAGE_EVALS_KEY, []);
+            writeStorageJson(STORAGE_EVALS_KEY, parsed.concat(existing));
+            updateLedgerCount();
+            renderLedgerModal();
+            showToast('Imported ' + parsed.length + ' evaluations');
+          } else {
+            loadEvaluationIntoForm(parsed);
+            closeModal('ledgerModal');
+          }
+        } catch (_) {
+          showToast('Invalid JSON file');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('btnExportAllLedger').addEventListener('click', function () {
+      var list = readStorageJson(STORAGE_EVALS_KEY, []);
+      var blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'csr-qa-ledger-export.json';
+      a.click();
+    });
+
+    document.getElementById('btnCalibrate').addEventListener('click', function () {
+      populateCalibrateDropdown();
+      openModal('calibrateModal');
+    });
+
+    document.getElementById('calibrateSavedB').addEventListener('change', function () {
+      if (this.value === '') return;
+      var list = readStorageJson(STORAGE_EVALS_KEY, []);
+      renderCalibrationDiff(list[Number(this.value)]);
+    });
+
+    document.getElementById('calibrateFileB').addEventListener('change', function (e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          renderCalibrationDiff(JSON.parse(reader.result));
+        } catch (_) {
+          showToast('Invalid Reviewer B JSON');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('btnSyncConfig').addEventListener('click', function () {
+      openModal('syncModal');
+    });
+
+    document.getElementById('btnSaveSync').addEventListener('click', function () {
+      QASyncAdapter.setWebhookUrl(document.getElementById('gasWebhookUrl').value);
+      showToast('GAS sync endpoint saved');
+    });
+
+    document.getElementById('btnClearSync').addEventListener('click', function () {
+      document.getElementById('gasWebhookUrl').value = '';
+      QASyncAdapter.setWebhookUrl('');
+      showToast('Reverted to Local-First storage');
+    });
+
+    // Print
+    document.getElementById('exportBtn').addEventListener('click', function () { window.print(); });
+    window.addEventListener('beforeprint', syncPrintValues);
+  });
+})();
+</script>
+</body>
+</html>
